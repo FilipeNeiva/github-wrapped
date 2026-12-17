@@ -32,7 +32,8 @@ O trabalho será feito em dez etapas, uma para cada recurso macro de Next.js sol
 
 **Critério de conclusão:** rotas estáticas, dinâmicas, grupo de rotas e modal interceptado estão mapeados e navegáveis; abrir compartilhar diretamente continua tendo página completa.
 
-**Status:** Implementada.  
+**Status:** Implementada.
+
 **Aprendizado:** Para contextos das telas: Foi feito umas telas e colocado no docs/design para servir de base para o agente de ia.
 Sobre as rotas o route group `(site)` organiza as páginas sem aparecer na URL; `[usuario]` e `[tela]` recebem valores do caminho. A rota interceptada em `@modal/(.)compartilhar` @modal cria um slot paralelo. É uma pasta especial que passa uma prop chamada modal para o layout pai ja o (.)compartilhar intercepta uma rota. O (.) diz ao Next.js para procurar compartilhar no mesmo nível de rota. Enquanto `/[usuario]/compartilhar` continua disponível como página completa em acesso direto.
 Esse é uma forma bastante diferente de lidar com rotas se comparadas a outros frameworks como o django. Diferente não necessariamente quer dizer ruim, pois é uma forma relativamente simples e força o programador a manter um certo nivel de organização.
@@ -51,7 +52,10 @@ Esse é uma forma bastante diferente de lidar com rotas se comparadas a outros f
 
 **Critério de conclusão:** metadados e fonte globais estão definidos; player mantém sua estrutura entre telas.
 
-**Aprendizado (preencher ao concluir):** _Como layouts aninhados persistem UI entre segmentos e como metadados e fontes são configurados no Next.js._
+**Status:** Implementada.
+
+**Aprendizado (rascunho):** O layout raiz define o documento HTML, idioma, metadados e variáveis das fontes. O layout do route group mantém cabeçalho e rodapé comuns; o layout do player permanece montado durante a navegação entre histórias. A barra lê o caminho atual em um pequeno Client Component, isolado por Suspense porque o segmento é dinâmico com Cache Components ativos.
+A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambientes react like.
 
 ### 3. Sistema de Navegação
 

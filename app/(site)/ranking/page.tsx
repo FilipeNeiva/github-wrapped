@@ -34,16 +34,10 @@ function RankingList({ title, caption, icon, entries }: { title: string; caption
 
 export default function RankingPage() {
   return (
-    <main className="site-shell">
-      <header className="site-header">
-        <Link className="brand" href="/"><span className="brand-mark">&gt;_</span> gitwrapped</Link>
-        <nav className="main-nav" aria-label="Navegação principal"><Link className="nav-link" href="/">Início</Link><Link className="nav-link active" href="/ranking">♜&nbsp; Ranking</Link></nav>
-        <span className="edition-pill"><i /> EDIÇÃO 2026</span>
-      </header>
+    <main className="ranking-page">
       <section className="ranking-intro"><span className="mono-note">// COMUNIDADE&nbsp; / &nbsp;EDIÇÃO 2026</span><h1>Ranking</h1><p>As retrospectivas mais populares da comunidade.</p></section>
       <div className="ranking-columns"><RankingList title="Mais vistos" caption="Total de visualizações" icon="◎" entries={mostViewed} /><RankingList title="Mais reagidos" caption="Total de reações recebidas" icon="♡" entries={mostReacted} /></div>
       <p className="mono-note ranking-footnote">CLASSIFICAÇÃO DOS WRAPPEDS DA EDIÇÃO 2026</p>
-      <footer className="site-footer"><span>gitwrapped&nbsp; / &nbsp;edição 2026</span><span>Feito com dados públicos do GitHub.</span></footer>
     </main>
   );
 }

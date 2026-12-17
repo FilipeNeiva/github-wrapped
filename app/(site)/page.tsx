@@ -8,18 +8,7 @@ const popularWrapped = [
 
 export default function HomePage() {
   return (
-    <main className="site-shell">
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="gitwrapped, início">
-          <span className="brand-mark">&gt;_</span> gitwrapped
-        </Link>
-        <nav className="main-nav" aria-label="Navegação principal">
-          <Link className="nav-link active" href="/">Início</Link>
-          <Link className="nav-link" href="/ranking"><span aria-hidden="true">♜</span> Ranking</Link>
-        </nav>
-        <span className="edition-pill"><i /> EDIÇÃO 2026</span>
-      </header>
-
+    <main className="home-page">
       <section className="home-hero">
         <div className="hero-copy">
           <span className="eyebrow">01 / RETROSPECTIVA GITHUB</span>
@@ -58,7 +47,6 @@ export default function HomePage() {
           ))}
         </div>
       </section>
-      <footer className="site-footer"><span>gitwrapped&nbsp; / &nbsp;edição 2026</span><span>Feito com dados públicos do GitHub.</span></footer>
     </main>
   );
 }
