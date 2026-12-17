@@ -1,0 +1,202 @@
+﻿# Plano de implementação — GitHub Wrapped
+
+## Objetivo
+
+Construir um app que transforma dados públicos de um perfil do GitHub em uma retrospectiva navegável em formato de stories. Cada Wrapped será persistido no Supabase, compartilhável por URL e terá visualizações e reações contabilizadas.
+
+O trabalho será feito em dez etapas, uma para cada recurso macro de Next.js solicitado na atividade. Ao terminar cada etapa, implementar, executar a verificação pertinente, registrar um commit e preencher a nota **Aprendizado** desta etapa com o que foi compreendido na prática. Não avançar antes de entender a etapa concluída.
+
+## Situação inicial e decisões
+
+- O repositório já usa Next.js **16.5.2**, App Router, React 19, TypeScript e Tailwind CSS.
+- `next.config.ts` já ativa `cacheComponents: true`; manter essa configuração e usar a documentação da versão instalada em `node_modules/next/dist/docs/` para confirmar APIs e convenções durante a implementação.
+- A estrutura será organizada em `app/(site)` para páginas públicas, rotas dinâmicas do perfil e API; `lib/` para acesso ao GitHub, métricas, Supabase e ações; e `supabase/schema.sql` para o esquema versionado.
+- Banco: Supabase acessado somente no servidor. Segredos em `.env.local` e nas variáveis da Vercel, nunca com prefixo `NEXT_PUBLIC_`.
+- As métricas serão calculadas na geração e gravadas em `wrapped.data`; a navegação de stories lerá os dados persistidos. A tela Ritmo explicará que eventos públicos do GitHub representam apenas os últimos 30 dias e no máximo 300 eventos.
+- O escopo é o MVP da atividade. Login, comparação entre perfis e otimização de avatares são bônus e ficam para depois dos dez requisitos obrigatórios.
+
+## Etapas de implementação
+
+### 1. Sistema de Roteamento
+
+**Objetivo:** definir URLs e a organização de arquivos do App Router.
+
+**Implementação prevista:**
+
+- Criar o route group `app/(site)/` para compartilhar layout sem inserir esse nome na URL.
+- Criar `/` (Home), `/ranking`, `/[usuario]` (capa) e `/[usuario]/[tela]` (conteúdo das histórias).
+- Criar a rota completa `/[usuario]/compartilhar` e interceptá-la com `@modal/(.)compartilhar` no layout do perfil, incluindo `default.tsx` para o slot.
+- Planejar a navegação de cinco telas: números do ano, linguagens, repositório destaque, ritmo e resumo.
+
+**Arquivos principais:** `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/...`, layouts e slot `@modal`.
+
+**Critério de conclusão:** rotas estáticas, dinâmicas, grupo de rotas e modal interceptado estão mapeados e navegáveis; abrir compartilhar diretamente continua tendo página completa.
+
+**Aprendizado (preencher ao concluir):** _Como diretórios, route groups, segmentos dinâmicos e interceptação determinam URLs e interfaces no App Router._
+
+### 2. Sistema de Layouts
+
+**Objetivo:** separar a moldura global da interface persistente do player.
+
+**Implementação prevista:**
+
+- Atualizar `app/layout.tsx` com idioma, `metadata` do produto e fonte via `next/font`.
+- Criar o layout do site e o layout do player sob `[usuario]/[tela]` para manter barra de progresso e estrutura comum durante a troca de histórias.
+- Passar o conteúdo da tela como `children` do layout, evitando remontar a barra a cada navegação interna.
+
+**Arquivos principais:** `app/layout.tsx`, `app/(site)/layout.tsx` (se necessário), `app/(site)/[usuario]/[tela]/layout.tsx`.
+
+**Critério de conclusão:** metadados e fonte globais estão definidos; player mantém sua estrutura entre telas.
+
+**Aprendizado (preencher ao concluir):** _Como layouts aninhados persistem UI entre segmentos e como metadados e fontes são configurados no Next.js._
+
+### 3. Sistema de Navegação
+
+**Objetivo:** oferecer navegação acessível entre páginas e histórias.
+
+**Implementação prevista:**
+
+- Usar `<Link>` para Home, Ranking, capa, compartilhamento e destinos que são navegação normal.
+- Criar um componente cliente pequeno para controles do player; usar `useRouter` para avançar automaticamente após um intervalo configurável e responder às setas do teclado.
+- Sincronizar a barra de progresso com a tela atual, limpar temporizadores e listeners ao trocar de tela e respeitar o limite inicial/final das histórias.
+
+**Arquivos principais:** componentes do player em `app/(site)/[usuario]/[tela]/` ou `components/`.
+
+**Critério de conclusão:** todas as telas podem ser percorridas por controles, teclado e avanço automático sem temporizadores/listeners duplicados.
+
+**Aprendizado (preencher ao concluir):** _Quando escolher navegação declarativa com `<Link>` e quando uma navegação programática com `useRouter` é adequada._
+
+### 4. Loading e Streaming
+
+**Objetivo:** dar feedback enquanto dados independentes são carregados.
+
+**Implementação prevista:**
+
+- Criar `loading.tsx` para as telas do Wrapped, com indicador visual coerente com o player.
+- Na Home ou no Ranking, separar pelo menos duas regiões assíncronas em `<Suspense>` independentes (por exemplo, formulário e lista de Wrappeds populares), cada uma com fallback próprio.
+- Usar os limites de Suspense para permitir streaming progressivo sem bloquear a página inteira por uma consulta secundária.
+
+**Arquivos principais:** `app/(site)/[usuario]/[tela]/loading.tsx`, componentes assíncronos da Home/Ranking.
+
+**Critério de conclusão:** loading da rota e dois fallbacks independentes são apresentados enquanto suas respectivas regiões aguardam dados.
+
+**Aprendizado (preencher ao concluir):** _Como `loading.tsx`, Suspense e streaming afetam o carregamento de segmentos e regiões da página._
+
+### 5. Tratamento de Erros
+
+**Objetivo:** tratar usuário inexistente e falhas recuperáveis de serviço.
+
+**Implementação prevista:**
+
+- Validar a resposta do perfil do GitHub e chamar `notFound()` para usuário inexistente; criar `not-found.tsx` próprio com caminho de retorno.
+- Criar `error.tsx` cliente no segmento de histórias, com mensagem simples e botão “Tentar de novo” ligado à função de recuperação documentada para a versão instalada.
+- Distinguir 404 do GitHub de limite de taxa (403/429) e falhas de rede, para que erros recuperáveis cheguem ao boundary em vez de parecer perfil inexistente.
+- Para erros esperados de formulário/ações, retornar estado/mensagem tratável em vez de lançar exceções genéricas.
+
+**Arquivos principais:** `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/[tela]/error.tsx`, camada `lib/github.ts`.
+
+**Critério de conclusão:** perfil inválido tem página 404; falhas e limite da API mostram recuperação; falhas esperadas de validação são apresentadas ao usuário.
+
+**Aprendizado (preencher ao concluir):** _Como `notFound()`, boundaries de erro e estados de erro esperado cobrem situações distintas._
+
+### 6. Server Components
+
+**Objetivo:** manter leitura e preparação dos dados no servidor, limitando JavaScript enviado ao navegador.
+
+**Implementação prevista:**
+
+- Fazer páginas e componentes de leitura como Server Components por padrão.
+- Restringir `'use client'` aos componentes interativos do player, reações e formulário (e componentes estritamente necessários para controles de interface).
+- Renderizar os dados do Wrapped no servidor e passar apenas os dados necessários aos controles cliente.
+- Não importar módulos de acesso ao Supabase ou token do GitHub no grafo de componentes cliente; marcar módulos exclusivamente de servidor com `server-only` se apropriado.
+
+**Arquivos principais:** páginas em `app/(site)/`, `components/` e módulos de servidor em `lib/`.
+
+**Critério de conclusão:** telas de dados são servidas pelo servidor e interatividade fica isolada nos componentes cliente necessários.
+
+**Aprendizado (preencher ao concluir):** _Como Server e Client Components dividem renderização, interatividade e fronteiras de segurança._
+
+### 7. Busca de Dados
+
+**Objetivo:** centralizar acesso à API externa e banco, protegendo credenciais.
+
+**Implementação prevista:**
+
+- Criar `lib/github.ts` para perfil, repositórios e eventos públicos; enviar token apenas no cabeçalho da chamada feita no servidor.
+- Criar `lib/metrics.ts` para derivar números, cinco linguagens mais frequentes, repositório com mais estrelas e padrões de atividade observados.
+- Criar cliente Supabase de servidor em `lib/supabase.ts` e funções de leitura/gravação para `wrapped` e `reactions`.
+- Versionar `supabase/schema.sql` com tabelas, unicidade por usuário/ano, políticas de leitura pública, chave de escrita só no servidor e função segura de incremento de visualizações sem condição de corrida.
+- Definir validação dos dados recebidos e variáveis necessárias: `GITHUB_TOKEN`, `SUPABASE_URL` e `SUPABASE_SECRET_KEY` (nomes finais documentados no README).
+
+**Arquivos principais:** `lib/github.ts`, `lib/metrics.ts`, `lib/supabase.ts`, `supabase/schema.sql`, `.env.local` (não versionar).
+
+**Critério de conclusão:** fluxo servidor consegue obter dados, calcular métricas e persistir/ler o Wrapped sem expor segredos ao navegador.
+
+**Aprendizado (preencher ao concluir):** _Como Server Components e funções de servidor integram APIs externas e banco com credenciais protegidas._
+
+### 8. Sistema de Cache
+
+**Objetivo:** reduzir chamadas repetidas e manter consultas compartilhadas atualizáveis.
+
+**Implementação prevista:**
+
+- Usar `'use cache'`, `cacheLife` e `cacheTag` na camada de dados do GitHub e na consulta do Ranking, respeitando as regras atuais de Cache Components.
+- Aplicar tags específicas por usuário, como `wrapped-${username}`, e tags adequadas à lista do Ranking.
+- Definir vida útil coerente com dados públicos e limites da API; a geração/atualização explícita deve invalidar a tag correspondente para refletir os dados recém-gravados.
+- Evitar leitura de `cookies()`/`headers()` dentro de escopos cacheados; essas chamadas usam dados públicos e cliente de banco sem dependência de sessão.
+- Confirmar na documentação instalada o local permitido para `updateTag` e usar `revalidateTag` apenas quando o comportamento stale-while-revalidate for o desejado.
+
+**Arquivos principais:** funções em `lib/github.ts`, `lib/supabase.ts` e consulta de Ranking.
+
+**Critério de conclusão:** chamadas e ranking repetidos aproveitam cache marcado, com invalidação observável ao atualizar o Wrapped.
+
+**Aprendizado (preencher ao concluir):** _Como Cache Components, duração e tags mudam a frequência de consultas e a atualização dos dados._
+
+### 9. Server Actions
+
+**Objetivo:** processar geração e reações com validação e atualização imediata da interface.
+
+**Implementação prevista:**
+
+- Implementar `gerarWrapped`: validar e normalizar username/ano, buscar GitHub, tratar 404/limites, calcular métricas, gravar ou atualizar o registro único e redirecionar à capa/telas.
+- Implementar `reagir`: validar o tipo de reação (`fogo`, `palmas`, `uau`), persistir no banco e atualizar os dados exibidos.
+- Integrar o formulário de geração e reações com `useActionState`, mostrando mensagem de validação, estado pendente e confirmação/erro.
+- Chamar `updateTag` após salvar ou atualizar o Wrapped, em conformidade com a limitação documentada de uso em Server Actions.
+- Garantir que a chave Supabase seja usada apenas nas ações e módulos de servidor.
+
+**Arquivos principais:** `lib/actions.ts` ou `app/actions.ts`, formulário e controles de reação em `components/`.
+
+**Critério de conclusão:** geração e reação funcionam com entrada validada, feedback pendente/erro e leitura atualizada após gravação.
+
+**Aprendizado (preencher ao concluir):** _Como Server Actions tratam mutações e como `useActionState` informa pendência e resultados ao formulário._
+
+### 10. API Routes (Route Handlers)
+
+**Objetivo:** expor uma API mínima para o Wrapped salvo e registrar visualizações.
+
+**Implementação prevista:**
+
+- Criar `GET /api/wrapped/[usuario]` para devolver o registro persistido em JSON e responder 404 quando não existir.
+- Criar `POST /api/wrapped/[usuario]/view` para incrementar `views` atomicamente usando a função do banco e devolver uma resposta adequada.
+- Validar o parâmetro e definir respostas de erro sem retornar segredos ou dados internos.
+- Manter as páginas do app lendo via funções de servidor; usar esses endpoints para integração/consumo HTTP previsto pela atividade, sem criar backend separado.
+
+**Arquivos principais:** `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts`.
+
+**Critério de conclusão:** ambos os endpoints respondem ao contrato definido e as visualizações são incrementadas sem perda por concorrência.
+
+**Aprendizado (preencher ao concluir):** _Como Route Handlers expõem endpoints HTTP dentro do próprio App Router e diferem das páginas e Server Actions._
+
+## Fechamento e entregáveis
+
+Após as dez etapas:
+
+- Atualizar o `README.md` com instalação, execução, variáveis de ambiente e tabela “requisito → arquivo(s)” para os dez recursos.
+- Aplicar `supabase/schema.sql` no projeto em nuvem e configurar as mesmas variáveis na Vercel.
+- Publicar o app na Vercel e manter a URL disponível até a correção.
+- Revisar o histórico de commits, confirmar que `.env.local` e segredos não foram versionados e preparar os links de repositório, app e vídeo.
+- Gravar vídeo narrado de até a duração definida pelo professor, avaliando criticamente o Next.js: primeira impressão, pontos positivos, dificuldades, comparação e veredito. O app serve como evidência da avaliação, não como tour de funcionalidades.
+
+## Referências locais usadas para orientar a implementação
+
+Guias da versão instalada em `node_modules/next/dist/docs/app/getting-started/`: `project-structure.md`, `layouts-and-pages.md`, `linking-and-navigating.md`, `fetching-data.md`, `server-and-client-components.md`, `caching.md`, `revalidating.md`, `mutating-data.md`, `route-handlers.md` e `error-handling.md`. Consultar também as referências de arquivo/API citadas nesses guias antes de implementar cada etapa, pois as convenções da versão instalada podem divergir de exemplos antigos.
