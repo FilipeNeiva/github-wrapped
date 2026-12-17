@@ -1,4 +1,4 @@
-﻿# Plano de implementação — GitHub Wrapped
+# Plano de implementação — GitHub Wrapped
 
 ## Objetivo
 
@@ -32,7 +32,10 @@ O trabalho será feito em dez etapas, uma para cada recurso macro de Next.js sol
 
 **Critério de conclusão:** rotas estáticas, dinâmicas, grupo de rotas e modal interceptado estão mapeados e navegáveis; abrir compartilhar diretamente continua tendo página completa.
 
-**Aprendizado (preencher ao concluir):** _Como diretórios, route groups, segmentos dinâmicos e interceptação determinam URLs e interfaces no App Router._
+**Status:** Implementada.  
+**Aprendizado:** Para contextos das telas: Foi feito umas telas e colocado no docs/design para servir de base para o agente de ia.
+Sobre as rotas o route group `(site)` organiza as páginas sem aparecer na URL; `[usuario]` e `[tela]` recebem valores do caminho. A rota interceptada em `@modal/(.)compartilhar` @modal cria um slot paralelo. É uma pasta especial que passa uma prop chamada modal para o layout pai ja o (.)compartilhar intercepta uma rota. O (.) diz ao Next.js para procurar compartilhar no mesmo nível de rota. Enquanto `/[usuario]/compartilhar` continua disponível como página completa em acesso direto.
+Esse é uma forma bastante diferente de lidar com rotas se comparadas a outros frameworks como o django. Diferente não necessariamente quer dizer ruim, pois é uma forma relativamente simples e força o programador a manter um certo nivel de organização.
 
 ### 2. Sistema de Layouts
 
