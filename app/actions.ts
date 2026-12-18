@@ -5,16 +5,16 @@ import { redirect } from "next/navigation";
 import { GitHubApiError, GitHubNotFoundError } from "@/lib/github";
 import { githubCacheTag, rankingCacheTag, wrappedCacheTag } from "@/lib/cache-tags";
 import { addReaction, getWrapped, type ReactionType } from "@/lib/supabase";
+import { isValidGitHubUsername } from "@/lib/validation";
 import { generateAndSaveWrapped } from "@/lib/wrapped";
 
 type ActionState = { message: string; status: "idle" | "error" };
-const usernamePattern = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
 const wrappedYear = 2026;
 
 export async function generateWrappedAction(_previousState: ActionState, formData: FormData): Promise<ActionState> {
   const rawUsername = formData.get("username");
   const username = typeof rawUsername === "string" ? rawUsername.trim() : "";
-  if (!usernamePattern.test(username)) {
+  if (!isValidGitHubUsername(username)) {
     return { status: "error", message: "Informe um usuário válido do GitHub (até 39 letras, números ou hífens)." };
   }
 
@@ -39,7 +39,7 @@ export async function reactToWrappedAction(_previousState: ActionState, formData
   const rawReaction = formData.get("reaction");
   const username = typeof rawUsername === "string" ? rawUsername.trim() : "";
   const acceptedReactions: ReactionType[] = ["fogo", "palmas", "uau"];
-  if (!usernamePattern.test(username) || typeof rawReaction !== "string" || !acceptedReactions.includes(rawReaction as ReactionType)) {
+  if (!isValidGitHubUsername(username) || typeof rawReaction !== "string" || !acceptedReactions.includes(rawReaction as ReactionType)) {
     return { status: "error", message: "Não foi possível registrar essa reação." };
   }
 

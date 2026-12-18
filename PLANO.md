@@ -205,7 +205,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** ambos os endpoints respondem ao contrato definido e as visualizações são incrementadas sem perda por concorrência.
 
-**Aprendizado (preencher ao concluir):** _Como Route Handlers expõem endpoints HTTP dentro do próprio App Router e diferem das páginas e Server Actions._
+**Status:** Implementada. `GET /api/wrapped/[usuario]` valida o usuário e devolve o Wrapped salvo em JSON ou 404. `POST /api/wrapped/[usuario]/view` valida o usuário, chama o incremento atômico do banco e invalida os caches do Wrapped e do Ranking. A capa chama essa rota para contabilizar as visualizações.
+
+**Aprendizado:** Route Handlers em `app/api` recebem `Request` e retornam `Response`, expondo HTTP sem criar um backend separado. Os parâmetros de rota dinâmica são assíncronos nesta versão do Next.js. `GET` e `POST` têm contratos próprios e respostas de erro sem detalhes internos; a rota de visualização usa `revalidateTag` com expiração imediata porque `updateTag` é exclusivo de Server Actions. A soma acontece no PostgreSQL em uma única instrução `views = views + 1`, evitando atualizações perdidas em requisições concorrentes.
 
 ## Fechamento e entregáveis
 
