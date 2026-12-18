@@ -107,7 +107,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** perfil inválido tem página 404; falhas e limite da API mostram recuperação; falhas esperadas de validação são apresentadas ao usuário.
 
-**Aprendizado (preencher ao concluir):** _Como `notFound()`, boundaries de erro e estados de erro esperado cobrem situações distintas._
+**Status:** UI e error boundary implementados; chamada `notFound()` para Wrapped/perfil ausente depende da busca de dados, que será criada na fase 7. Por enquanto, `notFound()` trata slug de story inexistente.
+
+**Aprendizado:** `not-found.tsx` é a interface lançada por `notFound()` e tem navegação de retorno. `error.tsx` é um Client Component que captura falhas inesperadas do segmento e usa `retry()` para renderizar a tentativa novamente. O texto é genérico para não expor detalhes internos; erros de validação esperados ficam como retorno de Server Actions na fase 9.
 
 ### 6. Server Components
 

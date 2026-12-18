@@ -1,6 +1,8 @@
+import { notFound } from "next/navigation";
 import { StoryControls } from "./story-controls";
 
-const stories: Record<string, { label: string; title: string; description: string; index: number }> = {
+type Story = { label: string; title: string; description: string; index: number };
+const stories: Record<string, Story | undefined> = {
   numeros: { label: "EM NÚMEROS", title: "Números do ano", description: "Um retrato do seu perfil público e do alcance dos seus projetos no GitHub.", index: 1 },
   linguagens: { label: "STACK", title: "Linguagens mais usadas", description: "As linguagens que aparecem com mais frequência nos seus repositórios públicos.", index: 2 },
   projeto: { label: "PROJETO", title: "Repositório destaque", description: "O projeto com mais estrelas entre seus repositórios públicos.", index: 3 },
@@ -11,7 +13,8 @@ const order = ["numeros", "linguagens", "projeto", "ritmo", "resumo"];
 
 export default async function StoryPage({ params }: PageProps<"/[usuario]/[tela]">) {
   const { usuario, tela } = await params;
-  const story = stories[tela] ?? { label: "STORY", title: tela.replaceAll("-", " "), description: `Uma parte da retrospectiva de @${usuario}.`, index: 1 };
+  const story = stories[tela];
+  if (!story) notFound();
   const currentIndex = story.index - 1;
   const previous = currentIndex > 0 ? order[currentIndex - 1] : null;
   const next = currentIndex < order.length - 1 ? order[currentIndex + 1] : null;
