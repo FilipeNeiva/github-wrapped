@@ -186,7 +186,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** geração e reação funcionam com entrada validada, feedback pendente/erro e leitura atualizada após gravação.
 
-**Aprendizado (preencher ao concluir):** _Como Server Actions tratam mutações e como `useActionState` informa pendência e resultados ao formulário._
+**Status:** Implementada. `generateWrappedAction` valida o username, chama o pipeline com dados frescos do GitHub, grava/atualiza o Wrapped e redireciona à capa. `reactToWrappedAction` aceita apenas os três tipos previstos e persiste a reação. Os dois formulários usam `useActionState` para feedback e estado pendente; as ações invalidam as tags de GitHub, Wrapped e Ranking com `updateTag`.
+
+**Aprendizado:** Server Actions são endpoints POST invocáveis pelo formulário, portanto a validação precisa ocorrer no servidor, mesmo quando há validação no HTML. `useActionState` conecta uma ação a um estado inicial e recebe o estado anterior junto do `FormData`; o terceiro retorno informa se a operação está pendente. `updateTag` deve ocorrer dentro da Server Action após persistir os dados para que a leitura seguinte não reutilize o cache antigo. O redirecionamento é feito depois da gravação e da invalidação.
 
 ### 10. API Routes (Route Handlers)
 

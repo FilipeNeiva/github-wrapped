@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMostViewedWrapped } from "@/lib/supabase";
+import { GenerateWrappedForm } from "@/components/generate-wrapped-form";
 
 const colors = ["mint", "blue", "peach", "lilac", "teal"];
 
@@ -23,9 +24,7 @@ export default function HomePage() {
     <section className="home-hero">
       <div className="hero-copy"><span className="eyebrow">01 / RETROSPECTIVA GITHUB</span><h1>Seu ano<br />em código.</h1>
         <p>Descubra os números, linguagens e projetos que marcaram seu ano no GitHub.</p>
-        <div className="search-row"><label className="username-field"><span aria-hidden="true">@</span><input aria-label="Usuário do GitHub" placeholder="Usuário do GitHub" /></label>
-          <Link className="button button-lime" href="/lia-costa">Gerar Wrapped <span aria-hidden="true">→</span></Link>
-        </div><span className="mono-note">PERFIL PÚBLICO&nbsp;&nbsp; / &nbsp;&nbsp;SEM LOGIN</span>
+        <GenerateWrappedForm /><span className="mono-note">PERFIL PÚBLICO&nbsp;&nbsp; / &nbsp;&nbsp;SEM LOGIN</span>
       </div>
       <div className="terminal-card" aria-label="Ilustração de atividade anual"><div className="terminal-top"><span className="brand-mark small">&gt;_</span> GIT LOG&nbsp; / &nbsp;ANO EM REVISÃO</div>
         <span className="terminal-caption">PUBLIC PROFILE ARCHIVE</span><strong className="terminal-year">2026_</strong>

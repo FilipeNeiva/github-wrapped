@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { getWrapped } from "@/lib/supabase";
+import { ReactionButtons } from "@/components/reaction-buttons";
 import { StoryControls } from "./story-controls";
 
 const order = ["numeros", "linguagens", "projeto", "ritmo", "resumo"];
@@ -33,6 +34,6 @@ export default async function StoryPage({ params }: PageProps<"/[usuario]/[tela]
   return <main className="story-page"><section className={`story-card ${index % 2 === 1 ? "story-light" : "story-dark"}`}>
     <div className="story-copy"><span className="eyebrow">{String(index + 1).padStart(2, "0")} / 05&nbsp; · &nbsp;{story.label}</span><h1>{story.title}</h1><p>{story.description}</p>
       {tela === "ritmo" && <span className="story-notice">&#9432;&nbsp; A API do GitHub retorna eventos dos últimos 30 dias, com limite de 300 eventos.</span>}
-    </div><div className="story-placeholder"><span className="mono-note">{story.label}</span>{metric}</div>
+    </div><div className="story-placeholder"><span className="mono-note">{story.label}</span>{metric}{tela === "resumo" && <ReactionButtons username={wrapped.username} />}</div>
   </section><StoryControls previousHref={previous ? `/${usuario}/${previous}` : `/${usuario}`} nextHref={next ? `/${usuario}/${next}` : `/${usuario}/compartilhar`} autoAdvanceHref={next ? `/${usuario}/${next}` : null} nextLabel={next ? "Próximo" : "Compartilhar"} /></main>;
 }
