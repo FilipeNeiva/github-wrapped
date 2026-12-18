@@ -146,7 +146,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** fluxo servidor consegue obter dados, calcular métricas e persistir/ler o Wrapped sem expor segredos ao navegador.
 
-**Aprendizado (preencher ao concluir):** _Como Server Components e funções de servidor integram APIs externas e banco com credenciais protegidas._
+**Status:** Implementada. Foram criados os módulos de servidor para consultar o GitHub, calcular e validar métricas e ler/gravar Wrappeds e reações no Supabase; as páginas, cards de compartilhamento e rankings agora usam registros persistidos. O pipeline `generateAndSaveWrapped` prepara a integração da ação de geração da fase 9.
+
+**Aprendizado:** Server Components podem aguardar diretamente operações assíncronas no servidor. Os dados chegam da API do GitHub por `fetch`, são transformados em um formato validado e persistidos no Supabase; `server-only` impede que os módulos com credenciais sejam importados em componentes cliente. A chave e o token ficam em variáveis de ambiente sem prefixo `NEXT_PUBLIC_`. A API de eventos públicos fornece apenas uma amostra recente, limitada a 300 eventos, e a métrica de ritmo filtra essa amostra para 30 dias em UTC.
 
 ### 8. Sistema de Cache
 
