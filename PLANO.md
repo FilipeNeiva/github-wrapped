@@ -88,7 +88,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** loading da rota e dois fallbacks independentes são apresentados enquanto suas respectivas regiões aguardam dados.
 
-**Aprendizado (preencher ao concluir):** _Como `loading.tsx`, Suspense e streaming afetam o carregamento de segmentos e regiões da página._
+**Status:** Implementada.
+
+**Aprendizado:** `loading.tsx` cria automaticamente um limite Suspense para a página da story, com skeleton enquanto o segmento carrega e mantendo o layout pai ativo. No Ranking, cada lista tem seu próprio Suspense e fallback. Os valores atuais são exemplos que resolvem imediatamente; quando forem substituídos por leituras assíncronas do banco na fase 7, cada painel poderá aparecer separadamente enquanto sua consulta termina.
 
 ### 5. Tratamento de Erros
 
