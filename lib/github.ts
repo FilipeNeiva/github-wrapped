@@ -1,4 +1,6 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { githubCacheTag } from "./cache-tags";
 import type { GitHubEvent, GitHubProfile, GitHubRepository } from "./metrics";
 
 const apiBase = "https://api.github.com";
@@ -69,9 +71,22 @@ async function getRecentEvents(username: string): Promise<GitHubEvent[]> {
   return events;
 }
 
-export async function getGitHubData(username: string): Promise<{ profile: GitHubProfile; repositories: GitHubRepository[]; events: GitHubEvent[] }> {
+async function fetchGitHubData(username: string): Promise<{ profile: GitHubProfile; repositories: GitHubRepository[]; events: GitHubEvent[] }> {
   const apiProfile = parseProfile(await githubGet<unknown>(`/users/${encodeURIComponent(username)}`));
   const profile: GitHubProfile = { login: apiProfile.login, name: apiProfile.name, avatarUrl: apiProfile.avatar_url, profileUrl: apiProfile.html_url, publicRepos: apiProfile.public_repos, followers: apiProfile.followers };
   const [repositories, events] = await Promise.all([getAllRepositories(apiProfile.login, apiProfile.public_repos), getRecentEvents(apiProfile.login)]);
   return { profile, repositories, events };
+}
+
+/** Cached read for public GitHub data. Explicit generation uses the fresh variant below. */
+export async function getGitHubData(username: string): Promise<{ profile: GitHubProfile; repositories: GitHubRepository[]; events: GitHubEvent[] }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(githubCacheTag(username));
+  return fetchGitHubData(username);
+}
+
+/** Bypasses the cache so an explicit Wrapped generation always uses fresh GitHub data. */
+export async function getFreshGitHubData(username: string): Promise<{ profile: GitHubProfile; repositories: GitHubRepository[]; events: GitHubEvent[] }> {
+  return fetchGitHubData(username);
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { rankingCacheTag, wrappedCacheTag } from "./cache-tags";
 import { isWrappedMetrics, type WrappedMetrics } from "./metrics";
 
 export type WrappedRecord = { id: string; username: string; year: number; data: WrappedMetrics; views: number; created_at: string; updated_at: string };
@@ -37,7 +39,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 function parse(row: Row): WrappedRecord | null { return isWrappedMetrics(row.data) ? { ...row, data: row.data } : null; }
 
 export async function getWrapped(username: string, year = 2026): Promise<WrappedRecord | null> {
-  const rows = await request<Row[]>(`wrapped?select=id,username,year,data,views,created_at,updated_at&username=ilike.${encodeURIComponent(username)}&year=eq.${year}&limit=1`);
+  "use cache";
+  cacheLife("hours");
+  const normalizedUsername = username.toLowerCase();
+  cacheTag(wrappedCacheTag(normalizedUsername, year));
+  const rows = await request<Row[]>(`wrapped?select=id,username,year,data,views,created_at,updated_at&username=ilike.${encodeURIComponent(normalizedUsername)}&year=eq.${year}&limit=1`);
   if (!rows[0]) return null;
   const record = parse(rows[0]);
   if (!record) throw new Error("Os dados salvos deste Wrapped estão inválidos.");
@@ -53,10 +59,16 @@ export async function saveWrapped(username: string, year: number, data: WrappedM
   return record;
 }
 export async function getMostViewedWrapped(limit = 5, year = 2026): Promise<RankingEntry[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(rankingCacheTag(year));
   const rows = await request<Row[]>(`wrapped?select=id,username,year,data,views,created_at,updated_at&year=eq.${year}&order=views.desc&limit=${limit}`);
   return rows.flatMap((row) => { const item = parse(row); return item ? [{ username: item.username, views: item.views, reactions: 0, data: item.data }] : []; });
 }
 export async function getMostReactedWrapped(limit = 5, year = 2026): Promise<RankingEntry[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(rankingCacheTag(year));
   const rows = await request<Array<{ reaction: ReactionType; wrapped: Row }>>(`reactions?select=reaction,wrapped!inner(id,username,year,data,views,created_at,updated_at)&wrapped.year=eq.${year}`);
   const totals = new Map<string, { row: Row; count: number }>();
   for (const item of rows) { const value = totals.get(item.wrapped.id) ?? { row: item.wrapped, count: 0 }; value.count += 1; totals.set(item.wrapped.id, value); }

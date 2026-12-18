@@ -166,7 +166,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** chamadas e ranking repetidos aproveitam cache marcado, com invalidação observável ao atualizar o Wrapped.
 
-**Aprendizado (preencher ao concluir):** _Como Cache Components, duração e tags mudam a frequência de consultas e a atualização dos dados._
+**Status:** Implementada. As leituras de Wrapped e Ranking usam `'use cache'`, `cacheLife` e tags próprias; a leitura pública do GitHub também tem uma função cacheada. O pipeline de geração usa a função fresca do GitHub para não persistir dados antigos. A invalidação imediata após gravação depende de `updateTag` na Server Action da fase 9, pois essa API só pode ser chamada de Server Actions.
+
+**Aprendizado:** Com Cache Components, o cache é explícito por função assíncrona. `cacheLife` define a duração e `cacheTag` permite invalidar grupos de entradas: Wrappeds usam `wrapped-{username}-{year}`, Ranking usa `ranking-{year}` e GitHub usa `github-{username}`. `updateTag` é a opção para refletir uma gravação imediatamente, mas só pode ser usada dentro de uma Server Action; `revalidateTag` é adequado quando stale-while-revalidate é desejado. O cache em memória do servidor pode não persistir entre requisições em ambientes serverless como a Vercel.
 
 ### 9. Server Actions
 
@@ -177,7 +179,7 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 - Implementar `gerarWrapped`: validar e normalizar username/ano, buscar GitHub, tratar 404/limites, calcular métricas, gravar ou atualizar o registro único e redirecionar à capa/telas.
 - Implementar `reagir`: validar o tipo de reação (`fogo`, `palmas`, `uau`), persistir no banco e atualizar os dados exibidos.
 - Integrar o formulário de geração e reações com `useActionState`, mostrando mensagem de validação, estado pendente e confirmação/erro.
-- Chamar `updateTag` após salvar ou atualizar o Wrapped, em conformidade com a limitação documentada de uso em Server Actions.
+- Chamar `updateTag` na Server Action após gerar ou atualizar: invalidar `github-${username}`, `wrapped-${username}-${year}` e `ranking-${year}`, em conformidade com a limitação documentada de uso em Server Actions.
 - Garantir que a chave Supabase seja usada apenas nas ações e módulos de servidor.
 
 **Arquivos principais:** `lib/actions.ts` ou `app/actions.ts`, formulário e controles de reação em `components/`.
