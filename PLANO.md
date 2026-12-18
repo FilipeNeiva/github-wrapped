@@ -126,7 +126,9 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** telas de dados são servidas pelo servidor e interatividade fica isolada nos componentes cliente necessários.
 
-**Aprendizado (preencher ao concluir):** _Como Server e Client Components dividem renderização, interatividade e fronteiras de segurança._
+**Status:** Implementada após revisar as fronteiras atuais; as páginas e layouts já eram Server Components por padrão, então não foi necessário alterar código de execução.
+
+**Aprendizado:** Sem `use client`, páginas e layouts do App Router são Server Components. Os dados e a maior parte do HTML ficam no servidor; um Client Component pequeno é necessário para hooks, eventos de teclado e APIs do navegador. O rótulo não se propaga dos componentes clientes para o pai: `SiteLayout`, páginas e `ShareCard` continuam Server Components.
 
 ### 7. Busca de Dados
 
