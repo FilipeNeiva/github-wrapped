@@ -54,7 +54,7 @@ Esse é uma forma bastante diferente de lidar com rotas se comparadas a outros f
 
 **Status:** Implementada.
 
-**Aprendizado (rascunho):** O layout raiz define o documento HTML, idioma, metadados e variáveis das fontes. O layout do route group mantém cabeçalho e rodapé comuns; o layout do player permanece montado durante a navegação entre histórias. A barra lê o caminho atual em um pequeno Client Component, isolado por Suspense porque o segmento é dinâmico com Cache Components ativos.
+**Aprendizado:** O layout raiz define o documento HTML, idioma, metadados e variáveis das fontes. O layout do route group mantém cabeçalho e rodapé comuns; o layout do player permanece montado durante a navegação entre histórias. A barra lê o caminho atual em um pequeno Client Component, isolado por Suspense porque o segmento é dinâmico com Cache Components ativos.
 A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambientes react like.
 
 ### 3. Sistema de Navegação
@@ -71,7 +71,8 @@ A parte de componentizar cabeçalho e rodapé meio que é só o esperado em ambi
 
 **Critério de conclusão:** todas as telas podem ser percorridas por controles, teclado e avanço automático sem temporizadores/listeners duplicados.
 
-**Aprendizado (preencher ao concluir):** _Quando escolher navegação declarativa com `<Link>` e quando uma navegação programática com `useRouter` é adequada._
+**Status:** Implementada.
+**Aprendizado:** `<Link>` fornece os destinos visíveis e navegação interna do Next.js. `useRouter` fica no Client Component de controles porque o avanço por temporizador e as teclas são eventos do navegador. O efeito limpa o temporizador e o listener quando a story troca ou o componente sai; o resumo não avança sozinho.
 
 ### 4. Loading e Streaming
 
