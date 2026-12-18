@@ -33,8 +33,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     console.error("Supabase REST request failed", response.status, await response.text());
     throw new Error("Não foi possível consultar o banco de dados.");
   }
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const body = await response.text();
+  if (!body.trim()) return undefined as T;
+  return JSON.parse(body) as T;
 }
 function parse(row: Row): WrappedRecord | null { return isWrappedMetrics(row.data) ? { ...row, data: row.data } : null; }
 
